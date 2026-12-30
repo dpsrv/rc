@@ -11,7 +11,8 @@ git fetch
 fetched=$?
 git pull -q
 
-GIT_CHANGES=$(git status --porcelain |awk '{ print $2 }'|grep -v '/$')
+# -uall: list files inside new directories too (e.g. a new letsencrypt lineage), not just the directory
+GIT_CHANGES=$(git status --porcelain -uall |awk '{ print $2 }'|grep -v '/$')
 if [ -n "$GIT_CHANGES" ]; then
 	git add $GIT_CHANGES
 	git commit -a -m updated
