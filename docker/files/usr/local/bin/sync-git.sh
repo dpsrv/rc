@@ -9,7 +9,9 @@ git config --global credential.helper 'store --file ~/.git-credentials'
 
 git fetch
 fetched=$?
-git pull -q
+# Someone else may have pushed since our last "updated" commit went out (or didn't): replay ours on
+# top of theirs. A plain pull stops at "divergent branches", and then nothing syncs until fixed by hand.
+git pull -q --rebase --autostash || { echo "rc: pull --rebase failed, aborting the rebase" >&2; git rebase --abort 2>/dev/null; }
 
 # -uall: list files inside new directories too (e.g. a new letsencrypt lineage), not just the directory
 GIT_CHANGES=$(git status --porcelain -uall |awk '{ print $2 }'|grep -v '/$')
